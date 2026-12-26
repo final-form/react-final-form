@@ -99,26 +99,36 @@ export interface FormProps<FormValues = Record<string, any>>
   __versions?: Record<string, string>;
 }
 
-export interface UseFieldAutoConfig {
+export interface UseFieldAutoConfig<FieldValue = any, InputValue = FieldValue> {
   afterSubmit?: () => void;
   allowNull?: boolean;
   beforeSubmit?: () => void | false;
   component?: RenderableProps<any>["component"];
   data?: Record<string, any>;
-  defaultValue?: any;
-  format?: (value: any, name: string) => any;
-  formatOnBlur?: boolean;
-  initialValue?: any;
-  isEqual?: (a: any, b: any) => boolean;
+  defaultValue?: FieldValue;
+  // By default, a null field is formatted as an empty string.
+  format?: (
+    value: FieldValue | undefined | (null extends FieldValue ? "" : never),
+    name: string,
+  ) => InputValue;
+  // Blur writes the formatted value directly to the field.
+  formatOnBlur?: [InputValue] extends [FieldValue | undefined] ? boolean : false;
+  initialValue?: FieldValue;
+  isEqual?: (a: FieldValue | undefined, b: FieldValue | undefined) => boolean;
   multiple?: boolean;
-  parse?: (value: any, name: string) => any;
+  // Checkboxes and radios also parse the stored value to determine checked.
+  parse?: (
+    value: InputValue | FieldValue | undefined,
+    name: string,
+  ) => FieldValue | undefined;
   type?: string;
-  validate?: FieldValidator<any>;
+  validate?: FieldValidator<FieldValue | undefined>;
   validateFields?: string[];
   value?: any;
 }
 
-export interface UseFieldConfig extends UseFieldAutoConfig {
+export interface UseFieldConfig<FieldValue = any, InputValue = FieldValue>
+  extends UseFieldAutoConfig<FieldValue, InputValue> {
   subscription?: FieldSubscription;
 }
 
