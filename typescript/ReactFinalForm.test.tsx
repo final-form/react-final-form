@@ -1,6 +1,6 @@
 /* tslint:disable: no-shadowed-variable */
 
-import { Decorator, Mutator } from "final-form";
+import { Decorator, FormApi, Mutator } from "final-form";
 import * as React from "react";
 import { Field, Form, FormRenderProps } from "react-final-form";
 
@@ -209,5 +209,31 @@ function withTypedInitialValues() {
         return <span>{initial?.firstName}</span>;
       }}
     </Form>
+  );
+}
+
+function withInferredInitialValues() {
+  const onSubmit = (values: UserForm, form: FormApi<UserForm>) => {
+    form.initialize({ lastName: values.lastName });
+  };
+  return (
+    <Form initialValues={{ firstName: "Ada" }} onSubmit={onSubmit}>
+      {({ values }: FormRenderProps<UserForm>) => (
+        <span>{values?.lastName}</span>
+      )}
+    </Form>
+  );
+}
+
+function inferValuesFromInitialValues() {
+  return (
+    <Form
+      initialValues={{ firstName: "Ada" }}
+      onSubmit={(values) => {
+        values.firstName.toUpperCase();
+        // @ts-expect-error infer the string type even without a typed handler
+        values.firstName.toFixed();
+      }}
+    />
   );
 }

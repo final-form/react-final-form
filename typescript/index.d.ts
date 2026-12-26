@@ -159,12 +159,14 @@ export const Field: <
   props: FieldProps<FieldValue, T, FormValues>,
 ) => React.ReactElement;
 
-export const Form: <
-  FormValues = Record<string, any>,
-  InitialFormValues extends Partial<FormValues> = Partial<FormValues>,
->(
-  props: FormProps<FormValues, InitialFormValues>,
-) => React.ReactElement;
+export const Form: {
+  <FormValues = Record<string, any>>(
+    props: FormProps<FormValues>,
+  ): React.ReactElement;
+  <FormValues, InitialFormValues extends Partial<FormValues>>(
+    props: FormProps<FormValues, InitialFormValues>,
+  ): React.ReactElement;
+};
 
 export const FormSpy: <FormValues = Record<string, any>>(
   props: FormSpyProps<FormValues>,

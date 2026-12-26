@@ -203,4 +203,14 @@ function ReactFinalForm<
   );
 }
 
-export default ReactFinalForm;
+// Preserve inference from initialValues when the second type is omitted.
+const Form: {
+  <FormValues = Record<string, any>>(
+    props: FormProps<FormValues>,
+  ): React.ReactElement;
+  <FormValues, InitialFormValues extends Partial<FormValues>>(
+    props: FormProps<FormValues, InitialFormValues>,
+  ): React.ReactElement;
+} = ReactFinalForm;
+
+export default Form;
