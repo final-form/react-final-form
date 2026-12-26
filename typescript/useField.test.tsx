@@ -42,32 +42,43 @@ function MyTypedComponentWithElement() {
 function TypedFieldConfig() {
   const config: UseFieldConfig<number, string> = {
     initialValue: 0,
-    format: (value) => value.toFixed(2),
-    parse: (value) => Number(value.trim()),
-    validate: (value) => (value < 0 ? "Negative" : undefined),
+    formatOnBlur: false,
+    format: (value) => value?.toFixed(2) ?? "",
+    parse: (value) =>
+      typeof value === "string" ? Number(value.trim()) : value,
+    validate: (value) =>
+      value !== undefined && value < 0 ? "Negative" : undefined,
+    isEqual: (a, b) => a === b,
   };
   const field = useField("amount", config);
   return <input {...field.input} />;
 }
 
 const numericField: UseFieldAutoConfig<number, string> = {
-  format(value) {
-    // @ts-expect-error format receives the stored number
-    value.trim();
-    return String(value);
-  },
-  parse(value) {
-    // @ts-expect-error parse receives the formatted string
-    value.toFixed();
-    return Number(value);
-  },
-  validate(value) {
-    // @ts-expect-error validate receives the stored number
-    return value.trim();
-  },
+  // @ts-expect-error an unset field can be formatted
+  format: (value) => value.toFixed(2),
+  // @ts-expect-error either initial value may be missing
+  isEqual: (a, b) => a.toFixed() === b.toFixed(),
+  // @ts-expect-error validation also runs before the first edit
+  validate: (value) => value < 0,
+};
+
+const radioField: UseFieldConfig<number, string> = {
+  type: "radio",
+  value: 1,
+  // @ts-expect-error reading checked also passes the stored number to parse
+  parse: (value) => Number(value?.trim()),
+};
+
+const changeTypeOnBlur: UseFieldConfig<number, string> = {
+  format: (value) => String(value),
+  // @ts-expect-error blur writes the formatted value back to the field
+  formatOnBlur: true,
 };
 
 const sameValueType: UseFieldConfig<number> = {
-  // @ts-expect-error parse must return a number
+  formatOnBlur: true,
+  format: (value) => Math.round(value ?? 0),
+  // @ts-expect-error parse must return a number or undefined
   parse: (value) => String(value),
 };

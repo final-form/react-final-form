@@ -106,14 +106,19 @@ export interface UseFieldAutoConfig<FieldValue = any, InputValue = FieldValue> {
   component?: RenderableProps<any>["component"];
   data?: Record<string, any>;
   defaultValue?: FieldValue;
-  format?: (value: FieldValue, name: string) => InputValue;
-  formatOnBlur?: boolean;
+  format?: (value: FieldValue | undefined, name: string) => InputValue;
+  // Blur writes the formatted value directly to the field.
+  formatOnBlur?: [InputValue] extends [FieldValue] ? boolean : false;
   initialValue?: FieldValue;
-  isEqual?: (a: FieldValue, b: FieldValue) => boolean;
+  isEqual?: (a: FieldValue | undefined, b: FieldValue | undefined) => boolean;
   multiple?: boolean;
-  parse?: (value: InputValue, name: string) => FieldValue;
+  // Checkboxes and radios also parse the stored value to determine checked.
+  parse?: (
+    value: InputValue | FieldValue | undefined,
+    name: string,
+  ) => FieldValue | undefined;
   type?: string;
-  validate?: FieldValidator<FieldValue>;
+  validate?: FieldValidator<FieldValue | undefined>;
   validateFields?: string[];
   value?: any;
 }
