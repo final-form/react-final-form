@@ -82,3 +82,23 @@ const sameValueType: UseFieldConfig<number> = {
   // @ts-expect-error parse must return a number or undefined
   parse: (value) => String(value),
 };
+
+const nullableNumber: UseFieldConfig<number | null, string> = {
+  initialValue: null,
+  // @ts-expect-error null is normalized to "" before formatting by default
+  format: (value) => (value == null ? "" : value.toFixed(2)),
+};
+
+const formatNullableNumber: UseFieldConfig<number | null, string> = {
+  format: (value) => (typeof value === "number" ? value.toFixed(2) : ""),
+};
+
+const optionalNumberOnBlur: UseFieldConfig<number, number | undefined> = {
+  formatOnBlur: true,
+  format: (value) => value,
+};
+
+const mixedResultOnBlur: UseFieldConfig<number, number | string | undefined> = {
+  // @ts-expect-error one possible result cannot be written back to a number field
+  formatOnBlur: true,
+};

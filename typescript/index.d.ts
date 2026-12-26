@@ -105,9 +105,13 @@ export interface UseFieldAutoConfig<FieldValue = any, InputValue = FieldValue> {
   component?: RenderableProps<any>["component"];
   data?: Record<string, any>;
   defaultValue?: FieldValue;
-  format?: (value: FieldValue | undefined, name: string) => InputValue;
+  // By default, a null field is formatted as an empty string.
+  format?: (
+    value: FieldValue | undefined | (null extends FieldValue ? "" : never),
+    name: string,
+  ) => InputValue;
   // Blur writes the formatted value directly to the field.
-  formatOnBlur?: [InputValue] extends [FieldValue] ? boolean : false;
+  formatOnBlur?: [InputValue] extends [FieldValue | undefined] ? boolean : false;
   initialValue?: FieldValue;
   isEqual?: (a: FieldValue | undefined, b: FieldValue | undefined) => boolean;
   multiple?: boolean;
