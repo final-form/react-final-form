@@ -37,7 +37,10 @@ export const all = formSubscriptionItems.reduce<FormSubscription>(
   {},
 );
 
-function ReactFinalForm<FormValues = Record<string, any>>({
+function ReactFinalForm<
+  FormValues = Record<string, any>,
+  InitialFormValues extends Partial<FormValues> = Partial<FormValues>,
+>({
   debug,
   decorators = [],
   destroyOnUnregister,
@@ -51,8 +54,8 @@ function ReactFinalForm<FormValues = Record<string, any>>({
   validate,
   validateOnBlur,
   ...rest
-}: FormProps<FormValues>) {
-  const config: Config<FormValues> = {
+}: FormProps<FormValues, InitialFormValues>) {
+  const config: Config<FormValues, InitialFormValues> = {
     debug,
     destroyOnUnregister,
     initialValues,
@@ -63,22 +66,26 @@ function ReactFinalForm<FormValues = Record<string, any>>({
     validateOnBlur,
   };
 
-  const form: FormApi<FormValues> = useConstant(() => {
-    const f = alternateFormApi || createForm<FormValues>(config);
+  const form: FormApi<FormValues, InitialFormValues> = useConstant(() => {
+    const f =
+      alternateFormApi || createForm<FormValues, InitialFormValues>(config);
     // pause validation until children register all fields on first render (unpaused in useEffect() below)
     f.pauseValidation();
     return f;
   });
 
   // Get initial state without triggering callbacks during render
-  const [state, setState] = React.useState<FormState<FormValues>>(() => {
+  const [state, setState] = React.useState<
+    FormState<FormValues, InitialFormValues>
+  >(() => {
     // Get initial state synchronously but without callbacks
     return form.getState();
   });
 
   // save a copy of state that can break through the closure
   // on the shallowEqual() line below.
-  const stateRef = React.useRef<FormState<FormValues>>(state);
+  const stateRef =
+    React.useRef<FormState<FormValues, InitialFormValues>>(state);
   stateRef.current = state;
 
   React.useEffect(() => {
@@ -167,7 +174,7 @@ function ReactFinalForm<FormValues = Record<string, any>>({
     return form.submit();
   };
 
-  const renderProps: FormRenderProps<FormValues> = {
+  const renderProps: FormRenderProps<FormValues, InitialFormValues> = {
     form: {
       ...form,
       reset: (eventOrValues?: any) => {
@@ -180,7 +187,7 @@ function ReactFinalForm<FormValues = Record<string, any>>({
       },
     },
     handleSubmit,
-  } as FormRenderProps<FormValues>;
+  } as FormRenderProps<FormValues, InitialFormValues>;
   addLazyFormState(renderProps, state);
   return React.createElement(
     ReactFinalFormContext.Provider,

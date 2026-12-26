@@ -67,12 +67,14 @@ export interface SubmitEvent {
   stopPropagation?: () => void;
 }
 
-export interface FormRenderProps<FormValues = Record<string, any>>
-  extends FormState<FormValues> {
+export interface FormRenderProps<
+  FormValues = Record<string, any>,
+  InitialFormValues extends Partial<FormValues> = Partial<FormValues>,
+> extends FormState<FormValues, InitialFormValues> {
   handleSubmit: (
     event?: SubmitEvent,
   ) => Promise<Record<string, any> | undefined> | undefined;
-  form: FormApi<FormValues>;
+  form: FormApi<FormValues, InitialFormValues>;
 }
 
 export interface FormSpyRenderProps<FormValues = Record<string, any>>
@@ -86,15 +88,17 @@ export interface RenderableProps<T> {
   render?: (props: T) => React.ReactNode;
 }
 
-export interface FormProps<FormValues = Record<string, any>>
-  extends Config<FormValues>,
-    RenderableProps<FormRenderProps<FormValues>> {
+export interface FormProps<
+  FormValues = Record<string, any>,
+  InitialFormValues extends Partial<FormValues> = Partial<FormValues>,
+> extends Config<FormValues, InitialFormValues>,
+    RenderableProps<FormRenderProps<FormValues, InitialFormValues>> {
   subscription?: FormSubscription;
-  decorators?: Decorator<FormValues>[];
-  form?: FormApi<FormValues>;
+  decorators?: Decorator<FormValues, InitialFormValues>[];
+  form?: FormApi<FormValues, InitialFormValues>;
   initialValuesEqual?: (
-    a?: Record<string, any>,
-    b?: Record<string, any>,
+    a?: InitialFormValues,
+    b?: InitialFormValues,
   ) => boolean;
 }
 
@@ -155,8 +159,11 @@ export const Field: <
   props: FieldProps<FieldValue, T, FormValues>,
 ) => React.ReactElement;
 
-export const Form: <FormValues = Record<string, any>>(
-  props: FormProps<FormValues>,
+export const Form: <
+  FormValues = Record<string, any>,
+  InitialFormValues extends Partial<FormValues> = Partial<FormValues>,
+>(
+  props: FormProps<FormValues, InitialFormValues>,
 ) => React.ReactElement;
 
 export const FormSpy: <FormValues = Record<string, any>>(

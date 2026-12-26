@@ -187,3 +187,27 @@ function withTypedDecorator() {
 }
 
 // withWrongTypedDecorator removed - was testing expected type error
+
+type InitialUser = Pick<UserForm, "firstName">;
+
+function withTypedInitialValues() {
+  return (
+    <Form<UserForm, InitialUser>
+      initialValues={{ firstName: "Ada" }}
+      onSubmit={(values, form) => {
+        values.lastName.toUpperCase();
+        form.initialize({ firstName: values.firstName });
+        // @ts-expect-error InitialUser requires firstName
+        form.initialize({});
+      }}
+    >
+      {({ initialValues, form }) => {
+        initialValues?.firstName.toUpperCase();
+        // @ts-expect-error lastName is only present on the submitted values
+        initialValues?.lastName;
+        const initial: InitialUser | undefined = form.getState().initialValues;
+        return <span>{initial?.firstName}</span>;
+      }}
+    </Form>
+  );
+}
