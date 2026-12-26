@@ -30,7 +30,7 @@ module.exports = {
           "build.umd.min",
         ),
         "tsc --project tsconfig.build.json",
-        'echo \'{"name":"react-final-form","main":"react-final-form.cjs.js","module":"react-final-form.es.js","types":"index.d.ts"}\' > dist/package.json',
+        "node scripts/write-dist-package.js",
       ),
       es: {
         description: "run the build with rollup (uses rollup.config.js)",
