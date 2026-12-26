@@ -99,26 +99,27 @@ export interface FormProps<FormValues = Record<string, any>>
   __versions?: Record<string, string>;
 }
 
-export interface UseFieldAutoConfig {
+export interface UseFieldAutoConfig<FieldValue = any, InputValue = FieldValue> {
   afterSubmit?: () => void;
   allowNull?: boolean;
   beforeSubmit?: () => void | false;
   component?: RenderableProps<any>["component"];
   data?: Record<string, any>;
-  defaultValue?: any;
-  format?: (value: any, name: string) => any;
+  defaultValue?: FieldValue;
+  format?: (value: FieldValue, name: string) => InputValue;
   formatOnBlur?: boolean;
-  initialValue?: any;
-  isEqual?: (a: any, b: any) => boolean;
+  initialValue?: FieldValue;
+  isEqual?: (a: FieldValue, b: FieldValue) => boolean;
   multiple?: boolean;
-  parse?: (value: any, name: string) => any;
+  parse?: (value: InputValue, name: string) => FieldValue;
   type?: string;
-  validate?: FieldValidator<any>;
+  validate?: FieldValidator<FieldValue>;
   validateFields?: string[];
   value?: any;
 }
 
-export interface UseFieldConfig extends UseFieldAutoConfig {
+export interface UseFieldConfig<FieldValue = any, InputValue = FieldValue>
+  extends UseFieldAutoConfig<FieldValue, InputValue> {
   subscription?: FieldSubscription;
 }
 
