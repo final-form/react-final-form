@@ -364,7 +364,9 @@ function useField<
       }
 
       const currentValue =
-        form.getFieldState(name as keyof FormValues)?.value ?? state.value;
+        event?.target?.type === "checkbox" && _value !== undefined
+          ? getIn(form.getState().values ?? {}, name)
+          : state.value;
       const value: any =
         event && event.target
           ? getValue(event, currentValue, _value, isReactNative)

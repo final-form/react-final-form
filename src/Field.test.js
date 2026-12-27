@@ -772,6 +772,114 @@ describe("Field", () => {
     expect(getByTestId("blue").checked).toBe(true);
   });
 
+  it("should use current checkbox array values before rerendering", () => {
+    let formApi;
+    let checkBlue;
+    const { getByTestId } = render(
+      <Form onSubmit={onSubmitMock} initialValues={{ choices: ["red"] }}>
+        {({ form }) => {
+          formApi = form;
+          return (
+            <Field name="choices" type="checkbox" value="blue">
+              {({ input }) => {
+                checkBlue = input.onChange;
+                return <input {...input} data-testid="blue" />;
+              }}
+            </Field>
+          );
+        }}
+      </Form>,
+    );
+    act(() => {
+      formApi.change("choices", undefined);
+      checkBlue({ target: { type: "checkbox", checked: true } });
+    });
+    expect(formApi.getState().values.choices).toEqual(["blue"]);
+    expect(getByTestId("blue").checked).toBe(true);
+  });
+
+  it("should compose multiple checkbox changes inside a form batch", () => {
+    let formApi;
+    let checkBlue;
+    let checkGreen;
+    const { getByTestId } = render(
+      <Form onSubmit={onSubmitMock} initialValues={{ choices: ["red"] }}>
+        {({ form }) => {
+          formApi = form;
+          return (
+            <>
+              <Field name="choices" type="checkbox" value="blue">
+                {({ input }) => {
+                  checkBlue = input.onChange;
+                  return <input {...input} data-testid="blue" />;
+                }}
+              </Field>
+              <Field name="choices" type="checkbox" value="green">
+                {({ input }) => {
+                  checkGreen = input.onChange;
+                  return <input {...input} data-testid="green" />;
+                }}
+              </Field>
+            </>
+          );
+        }}
+      </Form>,
+    );
+    act(() => {
+      formApi.batch(() => {
+        checkBlue({ target: { type: "checkbox", checked: true } });
+        checkGreen({ target: { type: "checkbox", checked: true } });
+      });
+    });
+    expect(formApi.getState().values.choices).toEqual(["red", "blue", "green"]);
+    expect(getByTestId("blue").checked).toBe(true);
+    expect(getByTestId("green").checked).toBe(true);
+  });
+
+  it("should preserve nested checkbox removals and additions in a batch", () => {
+    let formApi;
+    let checkRed;
+    let checkBlue;
+    const { getByTestId } = render(
+      <Form
+        onSubmit={onSubmitMock}
+        initialValues={{ preferences: { colors: ["red", "green"] } }}
+      >
+        {({ form }) => {
+          formApi = form;
+          return (
+            <>
+              <Field name="preferences.colors" type="checkbox" value="red">
+                {({ input }) => {
+                  checkRed = input.onChange;
+                  return <input {...input} data-testid="red" />;
+                }}
+              </Field>
+              <Field name="preferences.colors" type="checkbox" value="blue">
+                {({ input }) => {
+                  checkBlue = input.onChange;
+                  return <input {...input} data-testid="blue" />;
+                }}
+              </Field>
+            </>
+          );
+        }}
+      </Form>,
+    );
+    act(() => {
+      formApi.batch(() => {
+        checkRed({ target: { type: "checkbox", checked: false } });
+        checkBlue({ target: { type: "checkbox", checked: true } });
+      });
+    });
+    expect(formApi.getState().values.preferences.colors).toEqual([
+      "green",
+      "blue",
+    ]);
+    expect(getByTestId("red").checked).toBe(false);
+    expect(getByTestId("blue").checked).toBe(true);
+  });
+
   it('should render "array" custom checkboxes with checked prop when value is included in array', () => {
     const red = jest.fn();
     const green = jest.fn();
