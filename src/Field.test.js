@@ -880,6 +880,53 @@ describe("Field", () => {
     expect(getByTestId("blue").checked).toBe(true);
   });
 
+  it.each([
+    ["blue", true, ["red", "blue"]],
+    ["red", false, []],
+  ])(
+    "should preserve field initial values for checkbox %s before registration",
+    (value, checked, expected) => {
+      const initialValue = ["red"];
+      const parse = jest.fn((values) => values.map(String));
+      let parsedValue;
+      let valueBeforeRegistration;
+
+      function LayoutCheckbox({ input, form }) {
+        const { onChange } = input;
+        const changed = React.useRef(false);
+        React.useLayoutEffect(() => {
+          if (changed.current) return;
+          changed.current = true;
+          expect(form.getFieldState("choices")).toBeUndefined();
+          parse.mockClear();
+          onChange({ target: { type: "checkbox", checked } });
+          parsedValue = parse.mock.calls[0][0];
+          valueBeforeRegistration = form.getState().values.choices;
+        }, [form, onChange]);
+        return <input {...input} />;
+      }
+
+      render(
+        <Form onSubmit={onSubmitMock}>
+          {({ form }) => (
+            <Field
+              name="choices"
+              type="checkbox"
+              value={value}
+              initialValue={initialValue}
+              parse={parse}
+            >
+              {({ input }) => <LayoutCheckbox input={input} form={form} />}
+            </Field>
+          )}
+        </Form>,
+      );
+
+      expect(parsedValue).toEqual(expected);
+      expect(valueBeforeRegistration).toEqual(expected);
+    },
+  );
+
   it('should render "array" custom checkboxes with checked prop when value is included in array', () => {
     const red = jest.fn();
     const green = jest.fn();

@@ -363,8 +363,11 @@ function useField<
         }
       }
 
+      // Before registration, field-level initial values may exist only in state.
       const currentValue =
-        event?.target?.type === "checkbox" && _value !== undefined
+        event?.target?.type === "checkbox" &&
+        _value !== undefined &&
+        form.getFieldState(name as keyof FormValues)
           ? getIn(form.getState().values ?? {}, name)
           : state.value;
       const value: any =
